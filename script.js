@@ -1,73 +1,26 @@
+const themeToggle = document.getElementById('themeToggle');
 
-$(document).ready(function () {
+function setTheme(isDark) {
+  document.body.classList.toggle('dark-mode', isDark);
+  themeToggle.textContent = isDark ? '☀' : '☾';
+  themeToggle.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+  localStorage.setItem('maryam-portfolio-theme', isDark ? 'dark' : 'light');
+}
 
-    // Smooth scrolling
-    $('a[href^="#"]').on('click', function (e) {
+const savedTheme = localStorage.getItem('maryam-portfolio-theme');
+setTheme(savedTheme === 'dark');
 
-        const target = $(this).attr('href');
-
-        if (target.length > 1 && $(target).length) {
-
-            e.preventDefault();
-
-            $('html, body').animate({
-                scrollTop: $(target).offset().top - 75
-            }, 700);
-
-        }
-
-        // Close mobile navbar after clicking
-        $('.navbar-collapse').collapse('hide');
-
-    });
-
-
-    // Scroll effects
-    function handleScroll() {
-
-        const scrollPosition = $(window).scrollTop();
-
-        // Back to top button
-        if (scrollPosition > 300) {
-            $('.back-to-top').addClass('show');
-        } else {
-            $('.back-to-top').removeClass('show');
-        }
-
-        // Navbar shadow
-        if (scrollPosition > 50) {
-            $('.custom-navbar').addClass('scrolled');
-        } else {
-            $('.custom-navbar').removeClass('scrolled');
-        }
-
-    }
-
-    $(window).on('scroll', handleScroll);
-    handleScroll();
-
-
-    // Scroll reveal animation
-    function revealElements() {
-
-        $('.reveal').each(function () {
-
-            const elementTop = $(this).offset().top;
-            const windowBottom = $(window).scrollTop() + $(window).height();
-
-            if (windowBottom > elementTop + 50) {
-                $(this).addClass('active');
-            }
-
-        });
-
-    }
-
-    $(window).on('scroll', revealElements);
-    revealElements();
-
-
-    // Dynamic footer year
-    $('#year').text(new Date().getFullYear());
-
+themeToggle.addEventListener('click', () => {
+  setTheme(!document.body.classList.contains('dark-mode'));
 });
+
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal').forEach((element) => revealObserver.observe(element));
